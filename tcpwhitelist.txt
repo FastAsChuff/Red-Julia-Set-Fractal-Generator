@@ -1,0 +1,2 @@
+/var/www/julia/copyjulia.sh
+/var/www/julia/redjulia.bin
