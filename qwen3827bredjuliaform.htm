@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Julia Set Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a0a0a 0%, #3d0c0c 50%, 
+#1a0a0a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 520px;
+            box-shadow: 0 20px 60px rgba(200, 0, 0, 0.3);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .form-header h1 {
+            color: #ff4444;
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(255, 68, 68, 0.5);
+        }
+
+        .form-header p {
+            color: rgba(255, 200, 200, 0.7);
+            font-size: 0.95em;
+        }
+
+        .fractal-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ffcccc;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group .hint {
+            display: block;
+            color: rgba(255, 180, 180, 0.5);
+            font-size: 0.75em;
+            font-weight: 400;
+            margin-top: 3px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 80, 80, 0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff4444;
+            box-shadow: 0 0 12px rgba(255, 68, 68, 0.4);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 180, 180, 0.3);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-row .form-group {
+            flex: 1;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 80, 
+80, 0.4), transparent);
+            margin: 25px 0;
+        }
+
+        .section-title {
+            color: rgba(255, 150, 150, 0.8);
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #cc0000 0%, #ff3333 100%);
+            border: none;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(204, 0, 0, 0.4);
+        }
+
+        .submit-button:hover {
+            background: linear-gradient(135deg, #dd1111 0%, #ff4444 100%);
+            box-shadow: 0 6px 25px rgba(255, 51, 51, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 80, 80, 0.4);
+            border-radius: 8px;
+            color: #ffcccc;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 68, 68, 0.25);
+            border-color: #ff4444;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(255, 68, 68, 0.4);
+        }
+
+        .nav-btn:active {
+            transform: translateY(1px);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <div class="form-header">
+            <span class="fractal-icon">&#x2726;</span>
+            <h1>Red Julia Set Generator</h1>
+            <p>Configure the parameters for your fractal generation</p>
+        </div>
+
+        <form action="qwen3827bredjuliaform.php" method="post" onsubmit="return checkInputs();">
+            <p class="section-title">Complex Coefficient (c)</p>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="creal">Real Part (creal)
+                        <span class="hint">Float value</span>
+                    </label>
+                    <input type="number" step="any" name="creal" 
+id="creal"
+                           placeholder="e.g. 0.355" required>
+                </div>
+                <div class="form-group">
+                    <label for="cimag">Imaginary Part (cimag)
+                        <span class="hint">Float value</span>
+                    </label>
+                    <input type="number" step="any" name="cimag" 
+id="cimag"
+                           placeholder="e.g. 0.355" required>
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <p class="section-title">Viewport Region</p>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="xstart">X Start (xstart)
+                        <span class="hint">Left edge of region</span>
+                    </label>
+                    <input type="number" step="any" name="xstart" 
+id="xstart"
+                           placeholder="e.g. -1.5" required>
+                </div>
+                <div class="form-group">
+                    <label for="xend">X End (xend)
+                        <span class="hint">Right edge of region</span>
+                    </label>
+                    <input type="number" step="any" name="xend" id="xend"
+                           placeholder="e.g. 1.5" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="ystart">Y Start (ystart)
+                    <span class="hint">Bottom edge of region</span>
+                </label>
+                <input type="number" step="any" name="ystart" id="ystart"
+                       placeholder="e.g. -1.0" required>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <p class="section-title">Output Dimensions</p>
+
+            <div class="input-row">
+                <div class="form-group">
+                    <label for="height">Height
+                        <span class="hint">Pixels</span>
+                    </label>
+                    <input type="number" step="any" name="height" 
+id="height"
+                           placeholder="e.g. 800" required>
+                </div>
+                <div class="form-group">
+                    <label for="width">Width
+                        <span class="hint">Pixels</span>
+                    </label>
+                    <input type="number" step="any" name="width" 
+id="width"
+                           placeholder="e.g. 1200" required>
+                </div>
+            </div>
+            <div class="section-divider"></div>
+
+            <p class="section-title">Navigation</p>
+
+            <div class="nav-grid">
+                <button type="button" class="nav-btn" 
+onclick="navMove('up')"    title="Move up">&#9650; Up</button>
+                <button type="button" class="nav-btn" 
+onclick="navMove('left')"  title="Move left">&#9664; Left</button>
+                <button type="button" class="nav-btn" 
+onclick="navMove('right')" title="Move right">Right &#9654;</button>
+                <button type="button" class="nav-btn" 
+onclick="navMove('down')"  title="Move down">&#9660; Down</button>
+                <button type="button" class="nav-btn" 
+onclick="navZoom(0.5)" title="Zoom in (halve window)">&#43; Zoom 
+In</button>
+                <button type="button" class="nav-btn" onclick="navZoom(2)" 
+  title="Zoom out (double window)">&#8722; Zoom Out</button>
+            </div>
+
+            <button type="submit" class="submit-button">Generate Julia 
+Set</button>
+        </form>
+    </div>
+    <script>
+        function getVal(id) {
+            return parseFloat(document.getElementById(id).value);
+        }
+        function setVal(id, v) {
+            document.getElementById(id).value = v;
+        }
+
+        // The vertical span is derived from the aspect ratio (square pixels):
+        //   yend = ystart + (xend - xstart) * (height / width)
+        // so we compute yend rather than reading it from a field.
+        function computeWindow() {
+            const x0 = getVal('xstart'), x1 = getVal('xend');
+            const y0 = getVal('ystart');
+            const h  = getVal('height'),  w = getVal('width');
+            const spanY = (x1 - x0) * (h / w);   // = yend - ystart
+            return { x0, x1, y0, y1: y0 + spanY, h, w };
+        }
+
+        function inputsValid(win) {
+            if (isNaN(getVal('creal'))) return false;
+            if (isNaN(getVal('cimag'))) return false;
+            if ([win.x0, win.x1, win.y0, win.h, win.w]
+                   .every(n => !isNaN(n))) {
+              if ((win.x0 < win.x1) && (Number.isInteger(win.h) && win.h >= 1)
+ && (Number.isInteger(win.w) && win.w >= 1)) return true;
+            }
+            return false;
+        }
+
+        function writeWindow(x0, x1, y0) {
+            setVal('xstart', x0);
+            setVal('xend',   x1);
+            setVal('ystart', y0);
+        }
+
+        function checkInputs() {
+            const win = computeWindow();
+            if (!inputsValid(win)) {
+                alert('Please enter valid xstart, xend, ystart, height and width first.');
+                return false;
+            }
+            return true;
+        }
+        
+        // Pan by a quarter of the current window size.
+        function navMove(dir) {
+            const win = computeWindow();
+            if (!inputsValid(win)) {
+                alert('Please enter valid xstart, xend, ystart, height and width first.');
+                return;
+            }
+            const spanX = win.x1 - win.x0;
+            const spanY = win.y1 - win.y0;
+            const dx = spanX / 4;
+            const dy = spanY / 4;
+
+            let x0 = win.x0, x1 = win.x1, y0 = win.y0;
+            if (dir === 'left')  { x0 -= dx; x1 -= dx; }
+            if (dir === 'right') { x0 += dx; x1 += dx; }
+            if (dir === 'up')    { y0 += dy; }
+            if (dir === 'down')  { y0 -= dy; }
+
+            writeWindow(x0, x1, y0);
+        }
+
+        // Zoom about the centre. factor < 1 zooms in (halve when 0.5),
+        // factor > 1 zooms out (double when 2). Aspect ratio is preserved.
+        function navZoom(factor) {
+            const win = computeWindow();
+            if (!inputsValid(win)) {
+                alert('Please enter valid xstart, xend, ystart, height and width first.');
+                return;
+            }
+            const cx = (win.x0 + win.x1) / 2;
+            const cy = (win.y0 + win.y1) / 2;
+
+            const newHalfW = ((win.x1 - win.x0) / 2) * factor;
+            const newHalfH = ((win.y1 - win.y0) / 2) * factor;
+
+            writeWindow(cx - newHalfW, cx + newHalfW, cy - newHalfH);
+        }
+    </script>
+</body>
+</html>
